@@ -135,8 +135,7 @@ import os
 ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
-    "ani-portfolio-kqjpykzpy-demons21.vercel.app",
-    "ani-portfolio-orcin-two.vercel.app",
+    ".vercel.app",
 ]
 
 # Automatically allow the current Vercel deployment hostname
@@ -150,10 +149,8 @@ if production_url:
     ALLOWED_HOSTS.append(production_url)
 
 CSRF_TRUSTED_ORIGINS = [
-    "https://ani-portfolio-kqjpykzpy-demons21.vercel.app",
-    "https://ani-portfolio-orcin-two.vercel.app",
+    "https://*.vercel.app",
 ]
-
 if vercel_url:
     CSRF_TRUSTED_ORIGINS.append(f"https://{vercel_url}")
 
