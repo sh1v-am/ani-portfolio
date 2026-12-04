@@ -130,13 +130,32 @@ SECRET_KEY = os.environ.get(
 
 DEBUG = os.environ.get("DEBUG", "True").lower() == "true"
 
-ALLOWED_HOSTS = os.environ.get(
-    "ALLOWED_HOSTS",
-    "127.0.0.1,localhost"
-).split(",")
+import os
+
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+    "ani-portfolio-kqjpykzpy-demons21.vercel.app",
+    "ani-portfolio-orcin-two.vercel.app",
+]
+
+# Automatically allow the current Vercel deployment hostname
+vercel_url = os.environ.get("VERCEL_URL")
+if vercel_url:
+    ALLOWED_HOSTS.append(vercel_url)
+
+# Production domain, if configured in Vercel
+production_url = os.environ.get("VERCEL_PROJECT_PRODUCTION_URL")
+if production_url:
+    ALLOWED_HOSTS.append(production_url)
 
 CSRF_TRUSTED_ORIGINS = [
-    origin.strip()
-    for origin in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",")
-    if origin.strip()
+    "https://ani-portfolio-kqjpykzpy-demons21.vercel.app",
+    "https://ani-portfolio-orcin-two.vercel.app",
 ]
+
+if vercel_url:
+    CSRF_TRUSTED_ORIGINS.append(f"https://{vercel_url}")
+
+if production_url:
+    CSRF_TRUSTED_ORIGINS.append(f"https://{production_url}")
