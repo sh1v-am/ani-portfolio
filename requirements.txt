@@ -64,8 +64,6 @@ lxml==6.0.2
 Markdown==3.10.2
 MarkupSafe==3.0.3
 multidict==6.7.1
-mysqlclient==2.2.7
-mysqldump==0.0.10
 narwhals==2.25.0
 numpy==2.3.5
 oauthlib==3.3.1
