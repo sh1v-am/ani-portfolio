@@ -1,104 +1,231 @@
-(function () {
-  'use strict';
 
-  document.documentElement.classList.add('js');
+document.addEventListener("DOMContentLoaded", () => {
+    const navbar = document.getElementById("mainNavbar");
+    const navLinks = document.querySelectorAll(".nav-link");
+    const sections = document.querySelectorAll("main section[id]");
+    const hamburger = document.getElementById("hamburger");
+    const navMenu = document.getElementById("navLinks");
+    const menuBackdrop = document.getElementById("menuBackdrop");
+    const backToTop = document.getElementById("backToTop");
 
-  var $ = function (s, c) { return (c || document).querySelector(s); };
-  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+    /* =====================================
+       1. MOBILE NAVIGATION
+    ===================================== */
 
-  var navbar = $('.navbar');
-  var navLinks = $$('.nav-link');
-  var sections = $$('.section');
-  var pageWrapper = $('#pageWrapper');
-  var hamburger = $('#hamburger');
-  var navMenu = $('#navLinks');
-  var menuBackdrop = $('#menuBackdrop');
-  var backToTop = $('#backToTop');
-  var ticking = false;
+    function openMenu() {
+        navMenu?.classList.add("active");
+        menuBackdrop?.classList.add("active");
+        hamburger?.setAttribute("aria-expanded", "true");
 
-  /* ---- Scroll state: active link, navbar shadow, back-to-top ---- */
-  function update() {
-    var line = window.innerHeight * 0.35, current = '';
-    sections.forEach(function (s) {
-      var r = s.getBoundingClientRect();
-      if (r.top <= line && r.bottom >= line) current = s.id;
+        const icon = hamburger?.querySelector("i");
+        if (icon) {
+            icon.classList.remove("fa-bars");
+            icon.classList.add("fa-xmark");
+        }
+    }
+
+    function closeMenu() {
+        navMenu?.classList.remove("active");
+        menuBackdrop?.classList.remove("active");
+        hamburger?.setAttribute("aria-expanded", "false");
+
+        const icon = hamburger?.querySelector("i");
+        if (icon) {
+            icon.classList.remove("fa-xmark");
+            icon.classList.add("fa-bars");
+        }
+    }
+
+    hamburger?.addEventListener("click", () => {
+        const isOpen = navMenu?.classList.contains("active");
+
+        if (isOpen) {
+            closeMenu();
+        } else {
+            openMenu();
+        }
     });
-    navLinks.forEach(function (l) {
-      l.classList.toggle('active', l.getAttribute('href') === '#' + current);
+
+    menuBackdrop?.addEventListener("click", closeMenu);
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+            closeMenu();
+        }
     });
-    var y = pageWrapper.scrollTop;
-    navbar.classList.toggle('scrolled', y > 10);
-    backToTop.classList.toggle('show', y > 500);
-    ticking = false;
-  }
-  function onScroll() {
-    if (!ticking) { ticking = true; requestAnimationFrame(update); }
-  }
 
-  /* ---- Mobile menu ---- */
-  function setMenu(open) {
-    navMenu.classList.toggle('active', open);
-    menuBackdrop.classList.toggle('active', open);
-    hamburger.setAttribute('aria-expanded', String(open));
-    $('i', hamburger).className = open ? 'fas fa-times' : 'fas fa-bars';
-  }
-  hamburger.addEventListener('click', function () { setMenu(!navMenu.classList.contains('active')); });
-  menuBackdrop.addEventListener('click', function () { setMenu(false); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
-  window.addEventListener('resize', function () { if (window.innerWidth > 768) setMenu(false); });
+    /* =====================================
+       2. SMOOTH NAVIGATION
+    ===================================== */
 
-  /* ---- Smooth in-page links ---- */
-  function goTo(id, smooth) {
-    var t = id && id.length > 1 ? $(id) : null;
-    if (t) t.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' });
-    return !!t;
-  }
-  $$('a[href^="#"]').forEach(function (a) {
-    a.addEventListener('click', function (e) {
-      if (goTo(this.getAttribute('href'), true)) {
-        e.preventDefault();
-        history.replaceState(null, '', this.getAttribute('href'));
-        setMenu(false);
-      }
+    navLinks.forEach((link) => {
+        link.addEventListener("click", (event) => {
+            const targetId = link.getAttribute("href");
+
+            if (!targetId || !targetId.startsWith("#")) {
+                return;
+            }
+
+            const target = document.querySelector(targetId);
+
+            if (!target) {
+                return;
+            }
+
+            event.preventDefault();
+
+            const navbarHeight = navbar?.offsetHeight || 0;
+            const targetPosition =
+                target.getBoundingClientRect().top +
+                window.scrollY -
+                navbarHeight -
+                12;
+
+            window.scrollTo({
+                top: targetPosition,
+                behavior: "smooth"
+            });
+
+            closeMenu();
+        });
     });
-  });
-  backToTop.addEventListener('click', function () { pageWrapper.scrollTo({ top: 0, behavior: 'smooth' }); });
 
-  /* ---- Reveal cards on scroll ---- */
-  var cards = $$('.section-card');
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) { en.target.classList.add('visible'); io.unobserve(en.target); }
-      });
-    }, { root: pageWrapper, threshold: 0.1 });
-    cards.forEach(function (c) { io.observe(c); });
-  } else {
-    cards.forEach(function (c) { c.classList.add('visible'); });
-  }
+    /* =====================================
+       3. ACTIVE NAVBAR LINK ON SCROLL
+    ===================================== */
 
-  /* ---- Alerts: dismiss + auto-hide ---- */
-  $$('.alert').forEach(function (al) {
-    var hide = function () { al.style.display = 'none'; };
-    $('.alert-close', al).addEventListener('click', hide);
-    if (al.classList.contains('alert-success')) setTimeout(hide, 8000);
-  });
+    function updateActiveLink() {
+        if (!sections.length) return;
 
-  /* ---- Contact form: prevent double submit ---- */
-  var form = $('#contactForm');
-  if (form) {
-    form.addEventListener('submit', function () {
-      var btn = $('button[type="submit"]', form);
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+        const navbarHeight = navbar?.offsetHeight || 0;
+
+        // The reference line is just below the navbar.
+        const referenceLine = navbarHeight + window.innerHeight * 0.30;
+
+        let currentSection = sections[0];
+
+        sections.forEach((section) => {
+            const rect = section.getBoundingClientRect();
+
+            if (
+                rect.top <= referenceLine &&
+                rect.bottom > referenceLine
+            ) {
+                currentSection = section;
+            }
+        });
+
+        // At the bottom of the page, keep Contact highlighted.
+        const atPageBottom =
+            window.innerHeight + window.scrollY >=
+            document.documentElement.scrollHeight - 5;
+
+        if (atPageBottom) {
+            currentSection = document.getElementById("contact") || currentSection;
+        }
+
+        navLinks.forEach((link) => {
+            const isActive =
+                link.getAttribute("href") === `#${currentSection.id}`;
+
+            link.classList.toggle("active", isActive);
+
+            if (isActive) {
+                link.setAttribute("aria-current", "location");
+            } else {
+                link.removeAttribute("aria-current");
+            }
+        });
+    }
+
+    /* =====================================
+       4. NAVBAR SCROLL EFFECT
+    ===================================== */
+
+    let scrollTicking = false;
+
+    function updateScrollEffects() {
+        const scrollPosition = window.scrollY;
+
+        navbar?.classList.toggle("scrolled", scrollPosition > 40);
+
+        backToTop?.classList.toggle("visible", scrollPosition > 400);
+
+        updateActiveLink();
+
+        scrollTicking = false;
+    }
+
+    window.addEventListener("scroll", () => {
+        if (!scrollTicking) {
+            window.requestAnimationFrame(updateScrollEffects);
+            scrollTicking = true;
+        }
+    }, { passive: true });
+
+    window.addEventListener("resize", updateScrollEffects);
+
+    /* =====================================
+       5. BACK TO TOP
+    ===================================== */
+
+    backToTop?.addEventListener("click", () => {
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
     });
-  }
 
-  /* ---- Init ---- */
-  pageWrapper.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('load', function () {
-    if (location.hash) goTo(location.hash, false);
-    update();
-  });
-  update();
-})();
+    /* =====================================
+       6. REVEAL ANIMATIONS
+    ===================================== */
+
+    const revealElements = document.querySelectorAll(".reveal");
+
+    if ("IntersectionObserver" in window) {
+        const revealObserver = new IntersectionObserver(
+            (entries, observer) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("visible");
+                        observer.unobserve(entry.target);
+                    }
+                });
+            },
+            {
+                threshold: 0.12,
+                rootMargin: "0px 0px -35px 0px"
+            }
+        );
+
+        revealElements.forEach((element) => {
+            revealObserver.observe(element);
+        });
+    } else {
+        revealElements.forEach((element) => {
+            element.classList.add("visible");
+        });
+    }
+
+    /* =====================================
+       7. CLOSE MOBILE MENU ON OUTSIDE CLICK
+    ===================================== */
+
+    document.addEventListener("click", (event) => {
+        const clickedInsideMenu = navMenu?.contains(event.target);
+        const clickedHamburger = hamburger?.contains(event.target);
+
+        if (!clickedInsideMenu && !clickedHamburger) {
+            closeMenu();
+        }
+    });
+
+    /* =====================================
+       8. INITIAL PAGE STATE
+    ===================================== */
+
+    updateScrollEffects();
+
+    // Recalculate active section after the page finishes loading.
+    window.addEventListener("load", updateScrollEffects);
+});
