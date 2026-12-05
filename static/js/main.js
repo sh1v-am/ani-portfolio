@@ -1,231 +1,140 @@
 
+document.documentElement.classList.add("js");
+
 document.addEventListener("DOMContentLoaded", () => {
-    const navbar = document.getElementById("mainNavbar");
-    const navLinks = document.querySelectorAll(".nav-link");
-    const sections = document.querySelectorAll("main section[id]");
+    const pageWrapper = document.getElementById("pageWrapper");
+    const navbar = document.querySelector(".navbar");
     const hamburger = document.getElementById("hamburger");
-    const navMenu = document.getElementById("navLinks");
-    const menuBackdrop = document.getElementById("menuBackdrop");
+    const navLinks = document.getElementById("navLinks");
+    const backdrop = document.getElementById("menuBackdrop");
     const backToTop = document.getElementById("backToTop");
+    const sections = document.querySelectorAll("main section[id]");
+    const links = document.querySelectorAll(".nav-link");
 
-    /* =====================================
-       1. MOBILE NAVIGATION
-    ===================================== */
+    if (!pageWrapper) return;
 
+    // Mobile navigation
     function openMenu() {
-        navMenu?.classList.add("active");
-        menuBackdrop?.classList.add("active");
+        navLinks?.classList.add("active");
+        backdrop?.classList.add("active");
         hamburger?.setAttribute("aria-expanded", "true");
 
         const icon = hamburger?.querySelector("i");
         if (icon) {
-            icon.classList.remove("fa-bars");
-            icon.classList.add("fa-xmark");
+            icon.classList.replace("fa-bars", "fa-xmark");
         }
+
+        document.body.style.overflow = "hidden";
     }
 
     function closeMenu() {
-        navMenu?.classList.remove("active");
-        menuBackdrop?.classList.remove("active");
+        navLinks?.classList.remove("active");
+        backdrop?.classList.remove("active");
         hamburger?.setAttribute("aria-expanded", "false");
 
         const icon = hamburger?.querySelector("i");
         if (icon) {
-            icon.classList.remove("fa-xmark");
-            icon.classList.add("fa-bars");
+            icon.classList.replace("fa-xmark", "fa-bars");
         }
+
+        document.body.style.overflow = "";
     }
 
     hamburger?.addEventListener("click", () => {
-        const isOpen = navMenu?.classList.contains("active");
-
-        if (isOpen) {
+        if (navLinks?.classList.contains("active")) {
             closeMenu();
         } else {
             openMenu();
         }
     });
 
-    menuBackdrop?.addEventListener("click", closeMenu);
+    backdrop?.addEventListener("click", closeMenu);
 
-    document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") {
-            closeMenu();
-        }
+    links.forEach(link => {
+        link.addEventListener("click", closeMenu);
     });
 
-    /* =====================================
-       2. SMOOTH NAVIGATION
-    ===================================== */
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") closeMenu();
+    });
 
-    navLinks.forEach((link) => {
-        link.addEventListener("click", (event) => {
-            const targetId = link.getAttribute("href");
+    // Navbar shadow and back-to-top button
+    function handleScroll() {
+        const scrollPosition = pageWrapper.scrollTop;
 
-            if (!targetId || !targetId.startsWith("#")) {
-                return;
-            }
+        navbar?.classList.toggle("scrolled", scrollPosition > 20);
+        backToTop?.classList.toggle("show", scrollPosition > 350);
+    }
 
-            const target = document.querySelector(targetId);
+    pageWrapper.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
 
-            if (!target) {
-                return;
-            }
-
-            event.preventDefault();
-
-            const navbarHeight = navbar?.offsetHeight || 0;
-            const targetPosition =
-                target.getBoundingClientRect().top +
-                window.scrollY -
-                navbarHeight -
-                12;
-
-            window.scrollTo({
-                top: targetPosition,
-                behavior: "smooth"
-            });
-
-            closeMenu();
+    // Back to top
+    backToTop?.addEventListener("click", () => {
+        pageWrapper.scrollTo({
+            top: 0,
+            behavior: "smooth"
         });
     });
 
-    /* =====================================
-       3. ACTIVE NAVBAR LINK ON SCROLL
-    ===================================== */
-
+    // Active navigation link
     function updateActiveLink() {
-        if (!sections.length) return;
+        let currentSection = "home";
 
-        const navbarHeight = navbar?.offsetHeight || 0;
+        sections.forEach(section => {
+            const sectionTop =
+                section.getBoundingClientRect().top -
+                pageWrapper.getBoundingClientRect().top;
 
-        // The reference line is just below the navbar.
-        const referenceLine = navbarHeight + window.innerHeight * 0.30;
-
-        let currentSection = sections[0];
-
-        sections.forEach((section) => {
-            const rect = section.getBoundingClientRect();
-
-            if (
-                rect.top <= referenceLine &&
-                rect.bottom > referenceLine
-            ) {
-                currentSection = section;
+            if (sectionTop <= 150) {
+                currentSection = section.id;
             }
         });
 
-        // At the bottom of the page, keep Contact highlighted.
-        const atPageBottom =
-            window.innerHeight + window.scrollY >=
-            document.documentElement.scrollHeight - 5;
+        links.forEach(link => {
+            const active = link.getAttribute("href") === `#${currentSection}`;
 
-        if (atPageBottom) {
-            currentSection = document.getElementById("contact") || currentSection;
-        }
+            link.classList.toggle("active", active);
 
-        navLinks.forEach((link) => {
-            const isActive =
-                link.getAttribute("href") === `#${currentSection.id}`;
-
-            link.classList.toggle("active", isActive);
-
-            if (isActive) {
-                link.setAttribute("aria-current", "location");
+            if (active) {
+                link.setAttribute("aria-current", "page");
             } else {
                 link.removeAttribute("aria-current");
             }
         });
     }
 
-    /* =====================================
-       4. NAVBAR SCROLL EFFECT
-    ===================================== */
-
-    let scrollTicking = false;
-
-    function updateScrollEffects() {
-        const scrollPosition = window.scrollY;
-
-        navbar?.classList.toggle("scrolled", scrollPosition > 40);
-
-        backToTop?.classList.toggle("visible", scrollPosition > 400);
-
-        updateActiveLink();
-
-        scrollTicking = false;
-    }
-
-    window.addEventListener("scroll", () => {
-        if (!scrollTicking) {
-            window.requestAnimationFrame(updateScrollEffects);
-            scrollTicking = true;
-        }
-    }, { passive: true });
-
-    window.addEventListener("resize", updateScrollEffects);
-
-    /* =====================================
-       5. BACK TO TOP
-    ===================================== */
-
-    backToTop?.addEventListener("click", () => {
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth"
-        });
+    pageWrapper.addEventListener("scroll", updateActiveLink, {
+        passive: true
     });
 
-    /* =====================================
-       6. REVEAL ANIMATIONS
-    ===================================== */
+    updateActiveLink();
 
-    const revealElements = document.querySelectorAll(".reveal");
+    // Section reveal animation
+    const cards = document.querySelectorAll(".section-card");
 
     if ("IntersectionObserver" in window) {
-        const revealObserver = new IntersectionObserver(
-            (entries, observer) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add("visible");
-                        observer.unobserve(entry.target);
-                    }
-                });
-            },
-            {
-                threshold: 0.12,
-                rootMargin: "0px 0px -35px 0px"
-            }
-        );
+        const revealObserver = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("visible");
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, {
+            root: pageWrapper,
+            threshold: 0.08
+        });
 
-        revealElements.forEach((element) => {
-            revealObserver.observe(element);
-        });
+        cards.forEach(card => revealObserver.observe(card));
     } else {
-        revealElements.forEach((element) => {
-            element.classList.add("visible");
-        });
+        cards.forEach(card => card.classList.add("visible"));
     }
 
-    /* =====================================
-       7. CLOSE MOBILE MENU ON OUTSIDE CLICK
-    ===================================== */
-
-    document.addEventListener("click", (event) => {
-        const clickedInsideMenu = navMenu?.contains(event.target);
-        const clickedHamburger = hamburger?.contains(event.target);
-
-        if (!clickedInsideMenu && !clickedHamburger) {
+    // Close mobile navigation when resizing to desktop
+    window.addEventListener("resize", () => {
+        if (window.innerWidth > 768) {
             closeMenu();
         }
     });
-
-    /* =====================================
-       8. INITIAL PAGE STATE
-    ===================================== */
-
-    updateScrollEffects();
-
-    // Recalculate active section after the page finishes loading.
-    window.addEventListener("load", updateScrollEffects);
 });

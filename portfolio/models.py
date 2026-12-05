@@ -109,3 +109,59 @@ class ContactMessage(models.Model):
 
     def __str__(self):
         return f"{self.name} <{self.email}>"
+
+
+class Projects(OrderedModel):
+
+    title = models.CharField(max_length=150)
+
+    icon = models.CharField(
+        max_length=60,
+        default="fas fa-code",
+        help_text="Font Awesome class, e.g. fas fa-laptop-code"
+    )
+
+    short_description = models.CharField(
+        max_length=250,
+        blank=True,
+        help_text="Short description displayed on project cards."
+    )
+
+    description = models.TextField(
+        help_text="Detailed project overview."
+    )
+
+    image = models.ImageField(
+        upload_to="projects/",
+        blank=True,
+        null=True,
+        help_text="Upload a project screenshot or thumbnail."
+    )
+
+    technologies = models.CharField(
+        max_length=300,
+        blank=True,
+        help_text="Comma-separated: Python, Django, MySQL"
+    )
+
+    project_url = models.URLField(
+        blank=True,
+        help_text="Live project URL."
+    )
+
+    github_url = models.URLField(
+        blank=True,
+        help_text="GitHub repository URL."
+    )
+
+    featured = models.BooleanField(
+        default=False,
+        help_text="Mark this project as featured."
+    )
+
+    class Meta(OrderedModel.Meta):
+        verbose_name = "Project"
+        verbose_name_plural = "Projects"
+
+    def __str__(self):
+        return self.title

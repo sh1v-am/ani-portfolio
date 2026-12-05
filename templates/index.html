@@ -1,13 +1,12 @@
 
 {% load static %}
-{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="description" content="{{ profile.subtitle|default:'Professional portfolio and work experience' }}">
+    <meta name="description" content="{{ profile.subtitle|default:'Professional portfolio' }}">
     <meta name="author" content="{{ profile.name }}">
     <meta name="theme-color" content="#f4f6fb">
 
@@ -23,676 +22,505 @@
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
-
     <script src="{% static 'js/script.js' %}" defer></script>
 </head>
 
 <body>
+<a href="#main-content" class="skip-link">Skip to content</a>
 
-    <!-- Accessibility -->
-    <a href="#main-content" class="skip-link">
-        Skip to content
-    </a>
+<div class="menu-backdrop" id="menuBackdrop"></div>
 
-    <!-- Mobile menu backdrop -->
-    <div class="menu-backdrop" id="menuBackdrop"></div>
+<nav class="navbar" aria-label="Main navigation">
+    <div class="container nav-container">
 
-    <!-- Navigation -->
-    <nav class="navbar" aria-label="Main navigation">
+        <a href="#home" class="logo">
+            {{ profile.name }}<span class="logo-dot">.</span>
+        </a>
 
-        <div class="container nav-container">
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#home" class="nav-link active">Home</a></li>
+            <li><a href="#about" class="nav-link">About</a></li>
+            <li><a href="#skills" class="nav-link">Skills</a></li>
+            <li><a href="#projects" class="nav-link">Projects</a></li>
+            <li><a href="#experience" class="nav-link">Experience</a></li>
+            <li><a href="#education" class="nav-link">Education</a></li>
+            <li><a href="#contact" class="nav-link">Contact</a></li>
+        </ul>
 
-            <a href="#home" class="logo">
-                {{ profile.name }}
-                <span class="logo-dot">.</span>
-            </a>
-
-            <ul class="nav-links" id="navLinks">
-
-                <li><a href="#home" class="nav-link active">Home</a></li>
-                <li><a href="#about" class="nav-link">About</a></li>
-                <li><a href="#skills" class="nav-link">Skills</a></li>
-                <li><a href="#experience" class="nav-link">Experience</a></li>
-                <li><a href="#education" class="nav-link">Education</a></li>
-                <li><a href="#contact" class="nav-link">Contact</a></li>
-
-            </ul>
-
-            <button
-                class="hamburger"
-                id="hamburger"
-                type="button"
+        <button class="hamburger" id="hamburger" type="button"
                 aria-label="Open navigation menu"
-                aria-expanded="false"
-                aria-controls="navLinks">
+                aria-expanded="false" aria-controls="navLinks">
+            <i class="fas fa-bars"></i>
+        </button>
 
-                <i class="fas fa-bars" aria-hidden="true"></i>
+    </div>
+</nav>
 
-            </button>
+<main class="page-wrapper" id="pageWrapper">
+<div id="main-content">
 
+    <!-- HERO -->
+    <section id="home" class="section">
+        <div class="container">
+            <div class="section-card hero-card">
+                <div class="hero-layout">
+
+                    <div class="hero-content">
+                        <div class="hero-badge">
+                            <i class="fas fa-user-tie"></i>
+                            <span>{{ profile.title }}</span>
+                        </div>
+
+                        <p class="hero-greeting">Hello, welcome to my portfolio</p>
+
+                        <h1 class="hero-title">{{ profile.name }}</h1>
+
+                        <p class="hero-subtitle">{{ profile.subtitle }}</p>
+
+                        <div class="hero-location">
+                            <i class="fas fa-location-dot"></i>
+                            <span>{{ profile.location|default:"Available for opportunities" }}</span>
+                        </div>
+
+                        <div class="hero-buttons">
+                            <a href="#contact" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i>
+                                Contact Me
+                            </a>
+
+                            {% if profile.email %}
+                            <a href="mailto:{{ profile.email }}" class="btn btn-light">
+                                <i class="fas fa-envelope"></i>
+                                Email Me
+                            </a>
+                            {% endif %}
+
+                            {% if profile.resume %}
+                            <a href="{{ profile.resume.url }}" class="btn btn-outline" target="_blank">
+                                <i class="fas fa-download"></i>
+                                Download Resume
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="hero-visual">
+                        {% if profile.photo %}
+                            <img src="{{ profile.photo.url }}"
+                                 alt="{{ profile.name }}"
+                                 class="hero-photo">
+                        {% else %}
+                            <div class="hero-icon">
+                                <i class="fas fa-user"></i>
+                            </div>
+                        {% endif %}
+
+                        <div class="hero-visual-text">
+                            <span>Professional Profile</span>
+                            <strong>{{ profile.title }}</strong>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
         </div>
+    </section>
 
-    </nav>
+    <!-- ABOUT -->
+    <section id="about" class="section">
+        <div class="container">
+            <div class="section-card">
 
-
-    <main class="page-wrapper" id="pageWrapper">
-
-        <div id="main-content">
-
-            <!-- ================= HERO ================= -->
-
-            <section id="home" class="section">
-
-                <div class="container">
-
-                    <div class="section-card hero-card">
-
-                        <div class="hero-layout">
-
-                            <div class="hero">
-
-                                <div class="hero-badge">
-
-                                    <i class="fas fa-user-tie" aria-hidden="true"></i>
-
-                                    <span>{{ profile.title }}</span>
-
-                                </div>
-
-                                <p class="hero-greeting">
-                                    Hello, welcome to my portfolio
-                                </p>
-
-                                <h1 class="hero-title">
-                                    {{ profile.name }}
-                                </h1>
-
-                                <p class="hero-subtitle">
-                                    {{ profile.subtitle }}
-                                </p>
-
-                                <div class="hero-location">
-
-                                    <i class="fas fa-location-dot" aria-hidden="true"></i>
-
-                                    <span>Professional Portfolio</span>
-
-                                </div>
-
-                                <div class="hero-buttons">
-
-                                    <a href="#contact" class="btn btn-primary">
-
-                                        <i class="fas fa-paper-plane" aria-hidden="true"></i>
-
-                                        Contact Me
-
-                                    </a>
-
-                                    <a href="mailto:{{ profile.email }}" class="btn btn-light">
-
-                                        <i class="fas fa-envelope" aria-hidden="true"></i>
-
-                                        Email Me
-
-                                    </a>
-
-                                    <a
-                                        href="{% get_media_prefix %}resume/ankitkasanaresume.pdf"
-                                        class="btn btn-outline"
-                                        download>
-
-                                        <i class="fas fa-download" aria-hidden="true"></i>
-
-                                        Download Resume
-
-                                    </a>
-
-                                </div>
-
-                            </div>
-
-                            <div class="hero-visual" aria-hidden="true">
-
-                                <div class="hero-decoration hero-decoration-one"></div>
-                                <div class="hero-decoration hero-decoration-two"></div>
-
-
-                                <div class="hero-visual-text">
-
-                                    <span>Professional</span>
-                                    <strong>{{ profile.title }}</strong>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
+                <div class="section-heading">
+                    <span class="section-eyebrow">GET TO KNOW ME</span>
+                    <h2 class="section-title">About Me</h2>
+                    <p class="section-subtitle">
+                        A brief introduction, professional background and career journey.
+                    </p>
                 </div>
 
-            </section>
+                <div class="about-grid">
+                    <div class="about-text">
+                        {% if profile.about_summary %}
+                            <p class="about-summary">{{ profile.about_summary }}</p>
+                        {% endif %}
 
+                        {% if profile.about_text_1 %}
+                            <p>{{ profile.about_text_1 }}</p>
+                        {% endif %}
 
-            <!-- ================= ABOUT ================= -->
-
-            <section id="about" class="section">
-
-                <div class="container">
-
-                    <div class="section-card">
-
-                        <div class="section-heading">
-
-                            <span class="section-eyebrow">GET TO KNOW ME</span>
-
-                            <h2 class="section-title">About Me</h2>
-
-                            <p class="section-subtitle">
-                                A brief introduction, professional background
-                                and career journey.
-                            </p>
-
-                        </div>
-
-                        <div class="about-grid">
-
-                            <div class="about-text">
-
-                                <p>{{ profile.about_text_1 }}</p>
-
-                                {% if profile.about_text_2 %}
-
-                                    <p>{{ profile.about_text_2 }}</p>
-
-                                {% endif %}
-
-                            </div>
-
-                            <div class="stats-grid">
-
-                                <div class="stat-box">
-
-                                    <div class="stat-icon">
-                                        <i class="fas fa-briefcase"></i>
-                                    </div>
-
-                                    <h3>{{ profile.roles_count }}</h3>
-
-                                    <p>Professional Roles</p>
-
-                                </div>
-
-                                <div class="stat-box">
-
-                                    <div class="stat-icon">
-                                        <i class="fas fa-calendar-check"></i>
-                                    </div>
-
-                                    <h3>{{ profile.career_start }}</h3>
-
-                                    <p>Career Started</p>
-
-                                </div>
-
-                                <div class="stat-box">
-
-                                    <div class="stat-icon">
-                                        <i class="fas fa-users"></i>
-                                    </div>
-
-                                    <h3>{{ profile.leadership_text }}</h3>
-
-                                    <p>Leadership Experience</p>
-
-                                </div>
-
-                                <div class="stat-box">
-
-                                    <div class="stat-icon">
-                                        <i class="fas fa-handshake"></i>
-                                    </div>
-
-                                    <h3>{{ profile.focus_text }}</h3>
-
-                                    <p>Relationship Focus</p>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
+                        {% if profile.about_text_2 %}
+                            <p>{{ profile.about_text_2 }}</p>
+                        {% endif %}
                     </div>
 
-                </div>
-
-            </section>
-
-
-            <!-- ================= SKILLS ================= -->
-
-            <section id="skills" class="section">
-
-                <div class="container">
-
-                    <div class="section-card">
-
-                        <div class="section-heading">
-
-                            <span class="section-eyebrow">WHAT I DO</span>
-
-                            <h2 class="section-title">Professional Skills</h2>
-
-                            <p class="section-subtitle">
-                                Core strengths, technical abilities and
-                                professional competencies.
-                            </p>
-
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="stat-icon"><i class="fas fa-briefcase"></i></div>
+                            <h3>{{ profile.roles_count|default:"—" }}</h3>
+                            <p>Professional Roles</p>
                         </div>
 
-                        <div class="skills-grid">
-
-                            {% for skill in skills %}
-
-                                <div class="skill-card">
-
-                                    <div class="skill-icon">
-
-                                        <i class="{{ skill.icon }}" aria-hidden="true"></i>
-
-                                    </div>
-
-                                    <h3>{{ skill.title }}</h3>
-
-                                    <p>{{ skill.description }}</p>
-
-                                </div>
-
-                            {% empty %}
-
-                                <div class="empty-state">
-
-                                    <i class="fas fa-layer-group"></i>
-
-                                    <p>Skills will be updated soon.</p>
-
-                                </div>
-
-                            {% endfor %}
-
+                        <div class="stat-box">
+                            <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                            <h3>{{ profile.career_start|default:"—" }}</h3>
+                            <p>Career Started</p>
                         </div>
 
+                        <div class="stat-box">
+                            <div class="stat-icon"><i class="fas fa-users"></i></div>
+                            <h3>{{ profile.leadership_text|default:"—" }}</h3>
+                            <p>Leadership Experience</p>
+                        </div>
+
+                        <div class="stat-box">
+                            <div class="stat-icon"><i class="fas fa-handshake"></i></div>
+                            <h3>{{ profile.focus_text|default:"—" }}</h3>
+                            <p>Professional Focus</p>
+                        </div>
                     </div>
-
                 </div>
-
-            </section>
-
-
-            <!-- ================= EXPERIENCE ================= -->
-
-            <section id="experience" class="section">
-
-                <div class="container">
-
-                    <div class="section-card">
-
-                        <div class="section-heading">
-
-                            <span class="section-eyebrow">MY JOURNEY</span>
-
-                            <h2 class="section-title">Work Experience</h2>
-
-                            <p class="section-subtitle">
-                                Professional experience, responsibilities
-                                and career achievements.
-                            </p>
-
-                        </div>
-
-                        <div class="timeline">
-
-                            {% for experience in experiences %}
-
-                                <div class="timeline-item">
-
-                                    <div class="timeline-marker"></div>
-
-                                    <div class="timeline-content">
-
-                                        <div class="timeline-top">
-
-                                            <div>
-
-                                                <h3>{{ experience.job_title }}</h3>
-
-                                                <span class="company-name">
-                                                    {{ experience.company }}
-                                                </span>
-
-                                            </div>
-
-                                            <span class="timeline-date">
-                                                {{ experience.duration }}
-                                            </span>
-
-                                        </div>
-
-                                        <p>{{ experience.description }}</p>
-
-                                    </div>
-
-                                </div>
-
-                            {% empty %}
-
-                                <div class="empty-state">
-
-                                    <i class="fas fa-briefcase"></i>
-
-                                    <p>Professional experience will be updated soon.</p>
-
-                                </div>
-
-                            {% endfor %}
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </section>
-
-
-            <!-- ================= EDUCATION ================= -->
-
-            <section id="education" class="section">
-
-                <div class="container">
-
-                    <div class="section-card">
-
-                        <div class="section-heading">
-
-                            <span class="section-eyebrow">MY QUALIFICATIONS</span>
-
-                            <h2 class="section-title">Education</h2>
-
-                            <p class="section-subtitle">
-                                Academic qualifications and educational background.
-                            </p>
-
-                        </div>
-
-                        <div class="education-grid">
-
-                            {% for education in educations %}
-
-                                <div class="edu-card">
-
-                                    <div class="edu-icon">
-
-                                        <i class="fas fa-graduation-cap"></i>
-
-                                    </div>
-
-                                    <span class="edu-year">
-                                        {{ education.duration }}
-                                    </span>
-
-                                    <h3>{{ education.institute }}</h3>
-
-                                    <p class="edu-course">
-                                        {{ education.course }}
-                                    </p>
-
-                                    {% if education.description %}
-
-                                        <p>{{ education.description }}</p>
-
-                                    {% endif %}
-
-                                </div>
-
-                            {% empty %}
-
-                                <div class="empty-state">
-
-                                    <i class="fas fa-graduation-cap"></i>
-
-                                    <p>Education details will be updated soon.</p>
-
-                                </div>
-
-                            {% endfor %}
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </section>
-
-
-            <!-- ================= CONTACT ================= -->
-
-            <section id="contact" class="section">
-
-                <div class="container">
-
-                    <div class="section-card">
-
-                        <div class="section-heading">
-
-                            <span class="section-eyebrow">GET IN TOUCH</span>
-
-                            <h2 class="section-title">Contact Me</h2>
-
-                            <p class="section-subtitle">
-                                Reach out for professional opportunities,
-                                business discussions or networking.
-                            </p>
-
-                        </div>
-
-                        <div class="contact-grid">
-
-                            <!-- Contact Information -->
-
-                            <div class="contact-info">
-
-                                <div class="contact-intro">
-
-                                    <div class="profile-icon">
-
-                                        <i class="fas fa-user"></i>
-
-                                    </div>
-
-                                    <h3>Let's Connect</h3>
-
-                                    <p>
-                                        Feel free to contact me through
-                                        the following channels.
-                                    </p>
-
-                                </div>
-
-                                <div class="contact-links">
-
-                                    {% if profile.phone %}
-
-                                        <a href="tel:{{ profile.phone }}" class="contact-card">
-
-                                            <i class="fas fa-phone"></i>
-
-                                            <div>
-                                                <span>Phone</span>
-                                                <strong>{{ profile.phone }}</strong>
-                                            </div>
-
-                                        </a>
-
-                                    {% endif %}
-
-
-                                    {% if profile.email %}
-
-                                        <a href="mailto:{{ profile.email }}" class="contact-card">
-
-                                            <i class="fas fa-envelope"></i>
-
-                                            <div>
-                                                <span>Email</span>
-                                                <strong>{{ profile.email }}</strong>
-                                            </div>
-
-                                        </a>
-
-                                    {% endif %}
-
-
-                                    {% if profile.linkedin %}
-
-                                        <a
-                                            href="{{ profile.linkedin }}"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            class="contact-card">
-
-                                            <i class="fab fa-linkedin"></i>
-
-                                            <div>
-                                                <span>LinkedIn</span>
-                                                <strong>View LinkedIn Profile</strong>
-                                            </div>
-
-                                        </a>
-
-                                    {% endif %}
-
-                                </div>
-
-                            </div>
-
-
-                            <!-- Languages and Hobbies -->
-
-                            <div class="contact-box">
-
-                                <div class="extras-section">
-
-                                    <h3 class="extras-title">
-                                        <i class="fas fa-language"></i>
-                                        Languages
-                                    </h3>
-
-                                    <div class="language-list">
-
-                                        {% for language in languages %}
-
-                                            <div class="language-item">
-
-                                                <strong>{{ language.name }}</strong>
-
-                                                <span>{{ language.level }}</span>
-
-                                            </div>
-
-                                        {% empty %}
-
-                                            <p class="muted-text">
-                                                Language details will be updated soon.
-                                            </p>
-
-                                        {% endfor %}
-
-                                    </div>
-
-                                </div>
-
-
-                                <div class="extras-section">
-
-                                    <h3 class="extras-title">
-                                        <i class="fas fa-heart"></i>
-                                        Hobbies & Interests
-                                    </h3>
-
-                                    <div class="hobbies-grid">
-
-                                        {% for hobby in hobbies %}
-
-                                            <div class="hobby-card">
-
-                                                <i class="{{ hobby.icon }}"></i>
-
-                                                <h4>{{ hobby.name }}</h4>
-
-                                            </div>
-
-                                        {% empty %}
-
-                                            <p class="muted-text">
-                                                Interests will be updated soon.
-                                            </p>
-
-                                        {% endfor %}
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </section>
-
-        </div>
-
-
-        <!-- ================= FOOTER ================= -->
-
-        <footer class="site-footer">
-
-            <div class="container">
-
-                <p>
-                    &copy; {% now "Y" %} {{ profile.name }}.
-                    All rights reserved.
-                </p>
-
-                <p class="footer-credit">
-                    Designed with <i class="fas fa-heart"></i> and powered by Django.
-                </p>
 
             </div>
+        </div>
+    </section>
 
-        </footer>
+    <!-- SKILLS -->
+    <section id="skills" class="section">
+        <div class="container">
+            <div class="section-card">
 
-    </main>
+                <div class="section-heading">
+                    <span class="section-eyebrow">WHAT I DO</span>
+                    <h2 class="section-title">Professional Skills</h2>
+                    <p class="section-subtitle">
+                        Core strengths, technical abilities and professional competencies.
+                    </p>
+                </div>
 
+                <div class="skills-grid">
+                    {% for skill in skills %}
+                    <article class="skill-card">
+                        <div class="skill-icon">
+                            <i class="{{ skill.icon }}"></i>
+                        </div>
+                        <h3>{{ skill.title }}</h3>
+                        <p>{{ skill.description }}</p>
+                    </article>
+                    {% empty %}
+                    <div class="empty-state">
+                        <i class="fas fa-layer-group"></i>
+                        <p>Skills will be updated soon.</p>
+                    </div>
+                    {% endfor %}
+                </div>
 
-    <!-- Back to top -->
-    <button
-        type="button"
-        class="back-to-top"
-        id="backToTop"
+            </div>
+        </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" class="section">
+        <div class="container">
+            <div class="section-card">
+
+                <div class="section-heading">
+                    <span class="section-eyebrow">MY WORK & ACHIEVEMENTS</span>
+                    <h2 class="section-title">Featured Projects</h2>
+                    <p class="section-subtitle">
+                        Explore my projects, technical solutions and practical experience.
+                    </p>
+                </div>
+
+                <div class="projects-grid">
+                    {% for project in projects %}
+                    <article class="project-card">
+
+                        {% if project.image %}
+                        <div class="project-image">
+                            <img src="{{ project.image.url }}"
+                                 alt="{{ project.title }}" loading="lazy">
+                        </div>
+                        {% else %}
+                        <div class="project-icon">
+                            <i class="{{ project.icon|default:'fas fa-code' }}"></i>
+                        </div>
+                        {% endif %}
+
+                        {% if project.featured %}
+                        <span class="featured-label">
+                            <i class="fas fa-star"></i> Featured
+                        </span>
+                        {% endif %}
+
+                        <h3>{{ project.title }}</h3>
+
+                        {% if project.short_description %}
+                            <p>{{ project.short_description }}</p>
+                        {% else %}
+                            <p>{{ project.description|truncatewords:30 }}</p>
+                        {% endif %}
+
+                        {% if project.technology_list %}
+                        <div class="project-technologies">
+                            {% for technology in project.technology_list %}
+                            <span>{{ technology }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <div class="project-links">
+                            {% if project.project_url %}
+                            <a href="{{ project.project_url }}" target="_blank"
+                               rel="noopener noreferrer">
+                                <i class="fas fa-external-link-alt"></i> Live Demo
+                            </a>
+                            {% endif %}
+
+                            {% if project.github_url %}
+                            <a href="{{ project.github_url }}" target="_blank"
+                               rel="noopener noreferrer">
+                                <i class="fab fa-github"></i> Source Code
+                            </a>
+                            {% endif %}
+                        </div>
+
+                    </article>
+                    {% empty %}
+                    <div class="empty-state">
+                        <i class="fas fa-folder-open"></i>
+                        <p>Projects will be updated soon.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section id="experience" class="section">
+        <div class="container">
+            <div class="section-card">
+
+                <div class="section-heading">
+                    <span class="section-eyebrow">MY JOURNEY</span>
+                    <h2 class="section-title">Work Experience</h2>
+                    <p class="section-subtitle">
+                        Professional experience, responsibilities and achievements.
+                    </p>
+                </div>
+
+                <div class="timeline">
+                    {% for experience in experiences %}
+                    <article class="timeline-item">
+                        <div class="timeline-marker"></div>
+
+                        <div class="timeline-content">
+                            <div class="timeline-top">
+                                <div>
+                                    <h3>{{ experience.job_title }}</h3>
+                                    <span class="company-name">{{ experience.company }}</span>
+                                </div>
+                                <span class="timeline-date">{{ experience.duration }}</span>
+                            </div>
+                            <p>{{ experience.description }}</p>
+                        </div>
+                    </article>
+                    {% empty %}
+                    <div class="empty-state">
+                        <i class="fas fa-briefcase"></i>
+                        <p>Professional experience will be updated soon.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- EDUCATION -->
+    <section id="education" class="section">
+        <div class="container">
+            <div class="section-card">
+
+                <div class="section-heading">
+                    <span class="section-eyebrow">MY QUALIFICATIONS</span>
+                    <h2 class="section-title">Education</h2>
+                    <p class="section-subtitle">
+                        Academic qualifications and educational background.
+                    </p>
+                </div>
+
+                <div class="education-grid">
+                    {% for education in educations %}
+                    <article class="edu-card">
+                        <div class="edu-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+
+                        <span class="edu-year">{{ education.duration }}</span>
+                        <h3>{{ education.institute }}</h3>
+                        <p class="edu-course">{{ education.course }}</p>
+
+                        {% if education.description %}
+                        <p>{{ education.description }}</p>
+                        {% endif %}
+                    </article>
+                    {% empty %}
+                    <div class="empty-state">
+                        <i class="fas fa-graduation-cap"></i>
+                        <p>Education details will be updated soon.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT DETAILS ONLY - NO CONTACT FORM -->
+    <section id="contact" class="section">
+        <div class="container">
+            <div class="section-card">
+
+                <div class="section-heading">
+                    <span class="section-eyebrow">GET IN TOUCH</span>
+                    <h2 class="section-title">Let's Connect</h2>
+                    <p class="section-subtitle">
+                        Feel free to reach out for professional opportunities,
+                        collaborations and networking.
+                    </p>
+                </div>
+
+                <div class="contact-grid">
+
+                    <div class="contact-info">
+                        <div class="profile-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+
+                        <h3>Contact Information</h3>
+                        <p class="muted-text">
+                            You can connect with me through the following channels.
+                        </p>
+
+                        <div class="contact-links">
+
+                            {% if profile.email %}
+                            <a href="mailto:{{ profile.email }}" class="contact-card">
+                                <i class="fas fa-envelope"></i>
+                                <div>
+                                    <span>Email</span>
+                                    <strong>{{ profile.email }}</strong>
+                                </div>
+                            </a>
+                            {% endif %}
+
+                            {% if profile.phone %}
+                            <a href="tel:{{ profile.phone }}" class="contact-card">
+                                <i class="fas fa-phone"></i>
+                                <div>
+                                    <span>Phone</span>
+                                    <strong>{{ profile.phone }}</strong>
+                                </div>
+                            </a>
+                            {% endif %}
+
+                            {% if profile.linkedin %}
+                            <a href="{{ profile.linkedin }}" target="_blank"
+                               rel="noopener noreferrer" class="contact-card">
+                                <i class="fab fa-linkedin"></i>
+                                <div>
+                                    <span>LinkedIn</span>
+                                    <strong>View LinkedIn Profile</strong>
+                                </div>
+                            </a>
+                            {% endif %}
+
+                            {% if profile.github %}
+                            <a href="{{ profile.github }}" target="_blank"
+                               rel="noopener noreferrer" class="contact-card">
+                                <i class="fab fa-github"></i>
+                                <div>
+                                    <span>GitHub</span>
+                                    <strong>View GitHub Profile</strong>
+                                </div>
+                            </a>
+                            {% endif %}
+
+                            {% if profile.location %}
+                            <div class="contact-card">
+                                <i class="fas fa-location-dot"></i>
+                                <div>
+                                    <span>Location</span>
+                                    <strong>{{ profile.location }}</strong>
+                                </div>
+                            </div>
+                            {% endif %}
+
+                        </div>
+                    </div>
+
+                    <div class="contact-box">
+
+                        <div class="extras-section">
+                            <h3 class="extras-title">
+                                <i class="fas fa-language"></i> Languages
+                            </h3>
+
+                            <div class="language-list">
+                                {% for language in languages %}
+                                <div class="language-item">
+                                    <strong>{{ language.name }}</strong>
+                                    <span>{{ language.level }}</span>
+                                </div>
+                                {% empty %}
+                                <p class="muted-text">Language details will be updated soon.</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="extras-section">
+                            <h3 class="extras-title">
+                                <i class="fas fa-heart"></i> Hobbies & Interests
+                            </h3>
+
+                            <div class="hobbies-grid">
+                                {% for hobby in hobbies %}
+                                <div class="hobby-card">
+                                    <i class="{{ hobby.icon }}"></i>
+                                    <h4>{{ hobby.name }}</h4>
+                                </div>
+                                {% empty %}
+                                <p class="muted-text">Interests will be updated soon.</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<footer class="site-footer">
+    <div class="container">
+        <p>&copy; {% now "Y" %} {{ profile.name }}. All rights reserved.</p>
+        <p class="footer-credit">
+            Designed with <i class="fas fa-heart"></i> and powered by Django.
+        </p>
+    </div>
+</footer>
+
+</main>
+
+<button type="button" class="back-to-top" id="backToTop"
         aria-label="Back to top">
-
-        <i class="fas fa-arrow-up"></i>
-
-    </button>
+    <i class="fas fa-arrow-up"></i>
+</button>
 
 </body>
 </html>
