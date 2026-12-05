@@ -8,95 +8,122 @@ document.addEventListener("DOMContentLoaded", () => {
     const navLinks = document.getElementById("navLinks");
     const backdrop = document.getElementById("menuBackdrop");
     const backToTop = document.getElementById("backToTop");
-    const sections = document.querySelectorAll("main section[id]");
+
     const links = document.querySelectorAll(".nav-link");
+    const sections = document.querySelectorAll("#main-content section[id]");
 
-    if (!pageWrapper) return;
+    if (!pageWrapper || !navLinks || !hamburger) {
+        console.error("Navigation elements are missing. Check your HTML IDs.");
+        return;
+    }
 
-    // Mobile navigation
+    // =====================================
+    // MOBILE NAVIGATION
+    // =====================================
+
     function openMenu() {
-        navLinks?.classList.add("active");
+        navLinks.classList.add("active");
         backdrop?.classList.add("active");
-        hamburger?.setAttribute("aria-expanded", "true");
 
-        const icon = hamburger?.querySelector("i");
+        hamburger.setAttribute("aria-expanded", "true");
+        hamburger.setAttribute("aria-label", "Close navigation menu");
+
+        const icon = hamburger.querySelector("i");
         if (icon) {
-            icon.classList.replace("fa-bars", "fa-xmark");
+            icon.className = "fas fa-xmark";
         }
 
-        document.body.style.overflow = "hidden";
+        pageWrapper.style.overflowY = "hidden";
     }
 
     function closeMenu() {
-        navLinks?.classList.remove("active");
+        navLinks.classList.remove("active");
         backdrop?.classList.remove("active");
-        hamburger?.setAttribute("aria-expanded", "false");
 
-        const icon = hamburger?.querySelector("i");
+        hamburger.setAttribute("aria-expanded", "false");
+        hamburger.setAttribute("aria-label", "Open navigation menu");
+
+        const icon = hamburger.querySelector("i");
         if (icon) {
-            icon.classList.replace("fa-xmark", "fa-bars");
+            icon.className = "fas fa-bars";
         }
 
-        document.body.style.overflow = "";
+        pageWrapper.style.overflowY = "";
     }
 
-    hamburger?.addEventListener("click", () => {
-        if (navLinks?.classList.contains("active")) {
+    hamburger.addEventListener("click", () => {
+        const isOpen = navLinks.classList.contains("active");
+
+        if (isOpen) {
             closeMenu();
         } else {
             openMenu();
         }
     });
 
-    backdrop?.addEventListener("click", closeMenu);
-
+    // Close menu after clicking a navigation link
     links.forEach(link => {
-        link.addEventListener("click", closeMenu);
-    });
-
-    document.addEventListener("keydown", event => {
-        if (event.key === "Escape") closeMenu();
-    });
-
-    // Navbar shadow and back-to-top button
-    function handleScroll() {
-        const scrollPosition = pageWrapper.scrollTop;
-
-        navbar?.classList.toggle("scrolled", scrollPosition > 20);
-        backToTop?.classList.toggle("show", scrollPosition > 350);
-    }
-
-    pageWrapper.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-
-    // Back to top
-    backToTop?.addEventListener("click", () => {
-        pageWrapper.scrollTo({
-            top: 0,
-            behavior: "smooth"
+        link.addEventListener("click", () => {
+            closeMenu();
         });
     });
 
-    // Active navigation link
+    // Close menu when clicking outside
+    backdrop?.addEventListener("click", closeMenu);
+
+    // Close menu using Escape
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeMenu();
+        }
+    });
+
+    // Close mobile menu when switching to desktop
+    window.addEventListener("resize", () => {
+        if (window.innerWidth > 768) {
+            closeMenu();
+        }
+    });
+
+    // =====================================
+    // ACTIVE NAVIGATION HIGHLIGHT
+    // =====================================
+
     function updateActiveLink() {
-        let currentSection = "home";
+        const activationLine =
+            pageWrapper.getBoundingClientRect().top +
+            Math.min(150, pageWrapper.clientHeight * 0.25);
+
+        let activeSection = sections[0]?.id;
 
         sections.forEach(section => {
-            const sectionTop =
-                section.getBoundingClientRect().top -
-                pageWrapper.getBoundingClientRect().top;
+            const rect = section.getBoundingClientRect();
 
-            if (sectionTop <= 150) {
-                currentSection = section.id;
+            // Highlight the section containing the activation line
+            if (
+                rect.top <= activationLine &&
+                rect.bottom > activationLine
+            ) {
+                activeSection = section.id;
             }
         });
 
+        // If the page is near the bottom, activate the last section
+        const atBottom =
+            pageWrapper.scrollTop + pageWrapper.clientHeight >=
+            pageWrapper.scrollHeight - 5;
+
+        if (atBottom && sections.length) {
+            activeSection = sections[sections.length - 1].id;
+        }
+
         links.forEach(link => {
-            const active = link.getAttribute("href") === `#${currentSection}`;
+            const isActive =
+                link.getAttribute("href") === `#${activeSection}`;
 
-            link.classList.toggle("active", active);
+            link.classList.toggle("active", isActive);
 
-            if (active) {
+            if (isActive) {
                 link.setAttribute("aria-current", "page");
             } else {
                 link.removeAttribute("aria-current");
@@ -108,33 +135,75 @@ document.addEventListener("DOMContentLoaded", () => {
         passive: true
     });
 
-    updateActiveLink();
+    window.addEventListener("resize", updateActiveLink);
 
-    // Section reveal animation
+    // =====================================
+    // NAVBAR SHADOW
+    // =====================================
+
+    function updateNavbar() {
+        navbar?.classList.toggle(
+            "scrolled",
+            pageWrapper.scrollTop > 20
+        );
+    }
+
+    pageWrapper.addEventListener("scroll", updateNavbar, {
+        passive: true
+    });
+
+    // =====================================
+    // BACK TO TOP
+    // =====================================
+
+    function updateBackToTop() {
+        backToTop?.classList.toggle(
+            "show",
+            pageWrapper.scrollTop > 350
+        );
+    }
+
+    pageWrapper.addEventListener("scroll", updateBackToTop, {
+        passive: true
+    });
+
+    backToTop?.addEventListener("click", () => {
+        pageWrapper.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    });
+
+    // =====================================
+    // SECTION REVEAL ANIMATION
+    // =====================================
+
     const cards = document.querySelectorAll(".section-card");
 
     if ("IntersectionObserver" in window) {
-        const revealObserver = new IntersectionObserver(entries => {
+        const observer = new IntersectionObserver(entries => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
                     entry.target.classList.add("visible");
-                    revealObserver.unobserve(entry.target);
+                    observer.unobserve(entry.target);
                 }
             });
         }, {
             root: pageWrapper,
-            threshold: 0.08
+            threshold: 0.05
         });
 
-        cards.forEach(card => revealObserver.observe(card));
+        cards.forEach(card => observer.observe(card));
     } else {
         cards.forEach(card => card.classList.add("visible"));
     }
 
-    // Close mobile navigation when resizing to desktop
-    window.addEventListener("resize", () => {
-        if (window.innerWidth > 768) {
-            closeMenu();
-        }
-    });
+    // =====================================
+    // INITIALIZE
+    // =====================================
+
+    closeMenu();
+    updateActiveLink();
+    updateNavbar();
+    updateBackToTop();
 });
